@@ -1,4 +1,4 @@
-import type { HangupMetadata } from '@petehaas/standard-agents-livekit-voice/protocol';
+import type { HangupMetadata } from '@agent-channel-streams/voice/protocol';
 import type { HostStream } from '../bridge.js';
 import { log } from '../log.js';
 

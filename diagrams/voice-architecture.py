@@ -45,7 +45,7 @@ box(100,170,560,240,ORANGE,'Support desk',["caller's browser","mic · orb · cap
 box(860,170,560,240,TEAL,'LiveKit room',['WebRTC','audio, video, data, RPC'])
 box(1660,170,620,240,TEAL,'Execution host',['Node · Silero VAD','end of turn · barge-in'])
 tag(380,150,'demo','#b8732e','mid')
-tag(1970,150,'@petehaas/standard-agents-livekit-host','#2e8a8f','mid')
+tag(1970,150,'@agent-channel-streams/livekit-host','#2e8a8f','mid')
 
 arrow([(660,250),(856,250)]); label(722,225,1,'#b8732e',['voice'])
 arrow([(1420,250),(1656,250)]); label(1482,225,2,'#2e8a8f',['audio'])
@@ -71,7 +71,7 @@ a("<rect x='1600' y='1150' width='720' height='500' rx='26' fill='none' stroke='
 box(1640,1300,300,240,IND,'Speech to text',['Deepgram (live)','or OpenAI'],ts=32,ls=26)
 box(1980,1300,300,240,IND,'Text to speech',['Deepgram, OpenAI,','or ElevenLabs'],ts=32,ls=26)
 a("<text x='1790' y='1580' text-anchor='middle' font-size='22' fill='#2b2b33'>4  transcribe, live</text><text x='2130' y='1580' text-anchor='middle' font-size='22' fill='#2b2b33'>9  synthesize, streamed</text>")
-tag(1960,1650,'@petehaas/standard-agents-livekit-voice','#4b54a8','mid')
+tag(1960,1650,'@agent-channel-streams/voice','#4b54a8','mid')
 
 # host <-> side B (runtime streams)
 arrow([(1860,410),(1860,836)]); label(1892,470,3,'#2e8a8f',['listen','16 kHz'],bg=True)

@@ -1,7 +1,7 @@
 {
-  "name": "@petehaas/standard-agents-livekit-voice",
+  "name": "@agent-channel-streams/voice",
   "version": "0.1.0",
-  "description": "Voice calls for Standard Agents: a side B handler that speaks and listens over runtime streams, plus the livekit.* capability protocol.",
+  "description": "A voice channel for Standard Agents: a side B handler that speaks and listens over runtime streams, plus the livekit.* capability protocol.",
   "license": "MIT",
   "type": "module",
   "keywords": [

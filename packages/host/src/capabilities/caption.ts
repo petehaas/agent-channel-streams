@@ -1,4 +1,4 @@
-import { VOICE_PROTOCOL, type CaptionMetadata } from '@petehaas/standard-agents-livekit-voice/protocol';
+import { VOICE_PROTOCOL, type CaptionMetadata } from '@agent-channel-streams/voice/protocol';
 import type { HostStream } from '../bridge.js';
 import type { CallEvents, TurnClock } from '../events.js';
 

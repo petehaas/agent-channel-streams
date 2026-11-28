@@ -13,7 +13,7 @@
     "@standardagents/openai": "0.45.10",
     "@standardagents/spec": "0.45.10",
     "zod": "^4.0.0",
-    "@petehaas/standard-agents-livekit-voice": "^0.1.0"
+    "@agent-channel-streams/voice": "^0.1.0"
   },
   "devDependencies": {
     "typescript": "^7.0.0",
