@@ -1,6 +1,6 @@
 # @agent-channel-streams/voice
 
-The voice channel for agents: the runtime side of a voice call, for agents built on the [Standard Agent Specification](https://standardagentspec.org) 0.2.0. An independent project, not affiliated with Standard Agents or LiveKit. A side B handler speaks each side A reply and listens for the caller's answer, all through `state.runtimeStreams`. It never touches LiveKit. An execution host such as [`@agent-channel-streams/livekit-host`](../host) answers the streams.
+The voice channel for agents: the runtime side of a voice call, for agents built on the [Standard Agent Specification](https://standardagentspec.org) 0.2.0. An independent project, not affiliated with Standard Agents or LiveKit. A side B handler speaks each side A reply and listens for the caller's answer, all through `state.runtimeStreams`. It never touches LiveKit. An execution host such as [`@agent-channel-streams/livekit-host`](../livekit-host) answers the streams.
 
 ```bash
 npm install @agent-channel-streams/voice
