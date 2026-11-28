@@ -106,3 +106,110 @@ test('a reply that repeats the preamble the caller just heard is not spoken twic
   assert.equal(repeatsPrevious('Order 111 shipped yesterday.', preamble), false);
   assert.equal(repeatsPrevious('What’s your order number?', undefined), false);
 });
+
+/**
+ * A stand-in for xAI's live STT: requires the Bearer header, sends
+ * transcript.created, one final segment per audio frame, and transcript.done
+ * after audio.done.
+ */
+async function fakeXai(behavior: 'ok' | 'reject' | 'done-only') {
+  const wss = new WebSocketServer({ port: 0 });
+  await new Promise((resolve) => wss.once('listening', resolve));
+  const seen = { bytes: 0, auth: '', query: new URLSearchParams() };
+  wss.on('connection', (socket, request) => {
+    seen.auth = String(request.headers.authorization ?? '');
+    seen.query = new URL(request.url ?? '/', 'http://x').searchParams;
+    if (behavior === 'reject') {
+      socket.close(1008, 'bad auth');
+      return;
+    }
+    socket.send(JSON.stringify({ type: 'transcript.created' }));
+    let words = 0;
+    socket.on('message', (data, isBinary) => {
+      if (isBinary) {
+        seen.bytes += (data as Buffer).byteLength;
+        words++;
+        if (behavior === 'ok') {
+          socket.send(JSON.stringify({ type: 'transcript.partial', is_final: false, text: 'interim' }));
+          // Like xAI: final once, then the same segment again as the utterance end.
+          const segment = { type: 'transcript.partial', is_final: true, start: words, text: `word${words}` };
+          socket.send(JSON.stringify({ ...segment, speech_final: false }));
+          socket.send(JSON.stringify({ ...segment, speech_final: true }));
+        }
+        return;
+      }
+      if (JSON.parse(String(data)).type === 'audio.done') {
+        socket.send(JSON.stringify({ type: 'transcript.done', text: behavior === 'done-only' ? 'whole answer' : '', duration: 0.2 }));
+        socket.close(1000);
+      }
+    });
+  });
+  const url = `ws://127.0.0.1:${(wss.address() as AddressInfo).port}/v1/stt?model=grok-voice-transcribe-2.0`;
+  return { url, seen, close: () => new Promise((resolve) => wss.close(resolve)) };
+}
+
+const openWithHeaders = async (url: string, headers: Record<string, string>) =>
+  new (WebSocket as unknown as new (url: string, init: { headers: Record<string, string> }) => WebSocket)(url, { headers });
+
+test('xAI live STT waits for transcript.created, sends the key as a header, and keeps final segments', async () => {
+  const { xaiLive } = await import('@agent-channel-streams/voice');
+  const server = await fakeXai('ok');
+  try {
+    const live = xaiLive(server.url, 'xai_test_key', openWithHeaders);
+    live.push(new Uint8Array(3200));
+    live.push(new Uint8Array(3200));
+    assert.equal(await live.finish(), 'word1 word2');
+    assert.equal(server.seen.bytes, 6400);
+    assert.equal(server.seen.auth, 'Bearer xai_test_key');
+  } finally {
+    await server.close();
+  }
+});
+
+test('xAI live STT uses transcript.done text when no final segments arrive', async () => {
+  const { xaiLive } = await import('@agent-channel-streams/voice');
+  const server = await fakeXai('done-only');
+  try {
+    const live = xaiLive(server.url, 'k', openWithHeaders);
+    live.push(new Uint8Array(3200));
+    assert.equal(await live.finish(), 'whole answer');
+  } finally {
+    await server.close();
+  }
+});
+
+test('xAI live STT rejects on an abnormal close so the turn can fall back to batch', async () => {
+  const { xaiLive } = await import('@agent-channel-streams/voice');
+  const server = await fakeXai('reject');
+  try {
+    const live = xaiLive(server.url, 'k', openWithHeaders);
+    live.push(new Uint8Array(3200));
+    await assert.rejects(live.finish());
+  } finally {
+    await server.close();
+  }
+});
+
+test('xAI TTS asks for raw 24 kHz PCM with the chosen voice and language', async () => {
+  const { xaiTts, SPEAK_SAMPLE_RATE } = await import('@agent-channel-streams/voice');
+  const realFetch = globalThis.fetch;
+  let sent: { url: string; auth: string; body: Record<string, unknown> } | undefined;
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    sent = { url, auth: (init.headers as Record<string, string>).Authorization, body: JSON.parse(String(init.body)) };
+    return new Response(new Uint8Array(4800));
+  }) as typeof fetch;
+  try {
+    const stream = await xaiTts('xai_key', 'ara', 'en').synthesize('Hello there.', new AbortController().signal);
+    assert.ok(stream);
+    assert.equal(sent?.url, 'https://api.x.ai/v1/tts');
+    assert.equal(sent?.auth, 'Bearer xai_key');
+    assert.deepEqual(sent?.body, {
+      text: 'Hello there.',
+      voice_id: 'ara',
+      language: 'en',
+      output_format: { codec: 'pcm', sample_rate: SPEAK_SAMPLE_RATE },
+    });
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

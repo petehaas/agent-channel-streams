@@ -171,6 +171,7 @@ Captions and timings travel as LiveKit data packets on the `sa-voice.events` top
 | OpenAI for everything (default) | `OPENAI_API_KEY` | Simplest. Steerable, expressive voice. About 2–2.5 s per plain answer in our tests. |
 | Deepgram STT + TTS, OpenAI reply model | `OPENAI_API_KEY`, `DEEPGRAM_API_KEY` | Fastest. Live transcription and about 0.3 s to first audio. About 1.5–1.8 s per plain answer. |
 | ElevenLabs TTS | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | Most expressive voices. |
+| xAI STT + TTS | `XAI_API_KEY` | Live transcription like Deepgram, 25 Grok voices, and speech tags such as `[laugh]`. Not yet timed in this repo. |
 
 Put keys in `agent/.dev.vars`; `npm start` in `host/` copies them into the runtime as instance variables. Choose providers in `host/.env`, which passes the choice (never a key) to the thread:
 
@@ -179,7 +180,7 @@ VOICE_STT_PROVIDER=deepgram
 VOICE_TTS_PROVIDER=deepgram
 ```
 
-If Deepgram's live socket fails during a turn, that turn falls back to its batch endpoint. The `voice_heard` event reports `sttMode: live | batch`.
+If a live socket (Deepgram or xAI) fails during a turn, that turn falls back to the same provider's batch endpoint. The `voice_heard` event reports `sttMode: live | batch`.
 
 ### Speech settings
 
@@ -187,14 +188,15 @@ These are agent-side, read through `state.env()`, so they can be set per instanc
 
 | Variable | Values | Default |
 | --- | --- | --- |
-| `VOICE_STT_PROVIDER` | `openai`, `deepgram` | `openai` |
-| `VOICE_TTS_PROVIDER` | `openai`, `elevenlabs`, `deepgram` | `openai` |
+| `VOICE_STT_PROVIDER` | `openai`, `deepgram`, `xai` | `openai` |
+| `VOICE_TTS_PROVIDER` | `openai`, `elevenlabs`, `deepgram`, `xai` | `openai` |
 | `VOICE_STT_LANGUAGE` | language code | `en` (short clips are otherwise often transcribed as another language) |
-| `VOICE_STT_KEYTERMS` | comma-separated words | `Harbor Goods, order number`. Passed to OpenAI as a prompt and to Deepgram as `keyterm` |
+| `VOICE_STT_KEYTERMS` | comma-separated words | `Harbor Goods, order number`. Passed to OpenAI as a prompt and to Deepgram and xAI as `keyterm` |
 | `OPENAI_TTS_INSTRUCTIONS` | delivery direction | a warm, upbeat support voice |
 | `OPENAI_STT_MODEL`, `OPENAI_TTS_MODEL`, `OPENAI_TTS_VOICE` | | `gpt-4o-mini-transcribe`, `gpt-4o-mini-tts`, `coral` |
 | `DEEPGRAM_MODEL`, `DEEPGRAM_TTS_MODEL` | | `nova-3`, `aura-2-thalia-en` |
 | `ELEVENLABS_MODEL` | | `eleven_flash_v2_5` |
+| `XAI_STT_MODEL`, `XAI_TTS_VOICE` | | `grok-voice-transcribe-2.0`, `eve`. xAI TTS speaks in `VOICE_STT_LANGUAGE` |
 
 The reply model is set in `agent/agents/models/voice_fast.ts`. It is the largest remaining share of each turn's latency, so a faster model is the next lever.
 
@@ -236,7 +238,7 @@ packages/voice/                      @agent-channel-streams/voice (runtime side)
   src/protocol.ts                      the capability contract, shared with the host
   src/turn.ts                          one voice turn: speak, listen, transcribe, inject
   src/streams.ts                       runtime side of speak / listen / show / caption / hangup
-  src/providers.ts, src/config.ts      OpenAI, Deepgram, ElevenLabs; chosen from thread env
+  src/providers.ts, src/config.ts      OpenAI, Deepgram, ElevenLabs, xAI; chosen from thread env
   src/definitions.ts                   voice_caller handler and end_call tool options
 packages/host/                       @agent-channel-streams/livekit-host (execution host)
   src/host.ts                          startVoiceHost()
@@ -268,7 +270,7 @@ npm test          # 43 tests across packages/host and host, a few seconds
 npm run typecheck
 ```
 
-The suite runs the agent's real runtime-side stream code against the host's real bridge client over a WebSocket. A mock runtime copies the Builder's stream semantics. It covers playback, barge-in with TTS cancellation, pre-roll after an interruption, endpointing, silence timeouts, refused capabilities, runtime aborts, TTS failures, Silero on recorded speech, order lookup and spoken-number parsing, Deepgram live transcription against a fake socket (including fallback), and the turn-level guards (trailing words, tool preambles, duplicated replies).
+The suite runs the agent's real runtime-side stream code against the host's real bridge client over a WebSocket. A mock runtime copies the Builder's stream semantics. It covers playback, barge-in with TTS cancellation, pre-roll after an interruption, endpointing, silence timeouts, refused capabilities, runtime aborts, TTS failures, Silero on recorded speech, order lookup and spoken-number parsing, Deepgram and xAI live transcription against fake sockets (including fallback), and the turn-level guards (trailing words, tool preambles, duplicated replies).
 
 `npm run probe` checks the stream plumbing against a real Builder dev server without LiveKit or any API calls.
 
@@ -277,7 +279,7 @@ The suite runs the agent's real runtime-side stream code against the host's real
 - **The reply is spoken only once it is fully written.** Side B receives side A's message when it completes, so TTS cannot start on the first sentence. Streaming message deltas to handlers would be a useful spec addition.
 - **A lookup costs two model calls**: one to call the tool, one to phrase the result.
 - **The trailing-word check is a heuristic.** A pause after a complete-sounding phrase still ends the turn. LiveKit's semantic turn detector would be the production choice.
-- **Live STT is Deepgram only.** OpenAI transcribes after the turn ends.
+- **Live STT is Deepgram and xAI only.** OpenAI transcribes after the turn ends.
 - **The interrupted-reply estimate is proportional.** It uses played time over total audio time. TTS word timestamps would make it exact.
 - **One caller per room** and one call per host process.
 - **The bridge protocol is the Builder's, not the spec's.** See [docs/bridge-protocol.md](docs/bridge-protocol.md).

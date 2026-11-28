@@ -6,6 +6,8 @@ import {
   elevenlabsTts,
   openaiStt,
   openaiTts,
+  xaiStt,
+  xaiTts,
   type SpeechToText,
   type TextToSpeech,
 } from './providers.js';
@@ -38,8 +40,8 @@ async function required(state: ThreadState, name: string, why: string): Promise<
 /**
  * Build the STT and TTS clients from thread env.
  *
- * Providers come from VOICE_STT_PROVIDER (openai | deepgram) and
- * VOICE_TTS_PROVIDER (openai | elevenlabs | deepgram). The agent definition sets both to
+ * Providers come from VOICE_STT_PROVIDER (openai | deepgram | xai) and
+ * VOICE_TTS_PROVIDER (openai | elevenlabs | deepgram | xai). The agent definition sets both to
  * openai; a thread env value overrides that per call.
  */
 export async function loadVoiceConfig(state: ThreadState): Promise<VoiceConfig> {
@@ -69,8 +71,16 @@ export async function loadVoiceConfig(state: ThreadState): Promise<VoiceConfig> 
         keyterms,
       );
       break;
+    case 'xai':
+      stt = xaiStt(
+        await required(state, 'XAI_API_KEY', 'speech to text'),
+        (await optional(state, 'XAI_STT_MODEL')) ?? 'grok-voice-transcribe-2.0',
+        language,
+        keyterms,
+      );
+      break;
     default:
-      throw new Error(`Unknown VOICE_STT_PROVIDER "${sttProvider}". Use openai or deepgram.`);
+      throw new Error(`Unknown VOICE_STT_PROVIDER "${sttProvider}". Use openai, deepgram, or xai.`);
   }
 
   let tts: TextToSpeech;
@@ -96,8 +106,16 @@ export async function loadVoiceConfig(state: ThreadState): Promise<VoiceConfig> 
         (await optional(state, 'DEEPGRAM_TTS_MODEL')) ?? 'aura-2-thalia-en',
       );
       break;
+    case 'xai':
+      tts = xaiTts(
+        await required(state, 'XAI_API_KEY', 'text to speech'),
+        (await optional(state, 'XAI_TTS_VOICE')) ?? 'eve',
+        // xAI requires a language; "auto" detects it from the text.
+        language ?? 'auto',
+      );
+      break;
     default:
-      throw new Error(`Unknown VOICE_TTS_PROVIDER "${ttsProvider}". Use openai, elevenlabs, or deepgram.`);
+      throw new Error(`Unknown VOICE_TTS_PROVIDER "${ttsProvider}". Use openai, elevenlabs, deepgram, or xai.`);
   }
 
   return { stt, tts };
