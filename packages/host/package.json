@@ -13,7 +13,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/petehaas/standard-agents-livekit-voice.git",
+    "url": "git+https://github.com/petehaas/agent-channel-streams.git",
     "directory": "packages/host"
   },
   "exports": {
