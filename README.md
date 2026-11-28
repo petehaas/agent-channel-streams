@@ -2,11 +2,12 @@
 
 An independent project built on the [Standard Agent Specification](https://standardagentspec.org) 0.2.0. It is not affiliated with Standard Agents or LiveKit.
 
-A Standard Agent that holds a real-time voice conversation in a [LiveKit](https://livekit.io) room. The agent never touches LiveKit. Audio moves through the spec's **runtime streams** (`state.runtimeStreams.open()`) to a small **execution host** that bridges a LiveKit room.
+A **voice channel** for Standard Agents: the same agent that answers a text chat holds a real-time voice conversation in a [LiveKit](https://livekit.io) room. The agent never touches LiveKit. Audio moves through the spec's **runtime streams** (`state.runtimeStreams.open()`) to a small **execution host** that connects them to the LiveKit room.
 
 The Standard Agent Specification has no voice support today. This repo shows that the existing primitives are enough to build it, and where a spec-level voice capability could start:
 
-- **Voice is just a side.** The spec gives an agent two sides, each a human, a prompt, or a handler. Here side A is an ordinary prompt and side B is a handler that speaks and listens.
+- **A channel is how side B reaches a person.** The spec gives an agent two sides, each a human, a prompt, or a handler. Text chat is the built-in channel: `sideB: { human: true }`. The voice channel puts a handler on side B that speaks and listens, and adds what text can't do, like barge-in and cards on the caller's screen. Side A, the prompt and its tools, is the same on either channel.
+- **"Channel" is this repo's word, not the spec's.** It names a pattern built from spec parts (a side B handler plus runtime streams), not a new spec concept. Likewise, "room" here always means a LiveKit room, not a spec user room (`defineUserRoom`).
 - **Only spec APIs on the agent side.** The voice code uses `ThreadState` from the spec (runtime streams, thread values, messages, env), so it should run on any runtime that implements runtime streams.
 - **Capability names are a proposal.** The spec treats capability names as opaque and defines none for audio. `livekit.speak`, `livekit.listen`, and the rest are this repo's contract, offered as a starting point for a shared vocabulary ([docs/bridge-protocol.md](docs/bridge-protocol.md)).
 
@@ -36,7 +37,7 @@ If the caller talks over the agent, the host stops playback within about 240 ms 
 
 - **The agent package owns its vendor choices.** STT, TTS, and the LLM are all picked in agent code, the same way a Standard Agent pins its model. The host holds no provider keys.
 - **The host is generic media plumbing.** It moves bytes and makes timing decisions (VAD, endpointing, barge-in) that must happen next to the audio, not across a network hop.
-- **Voice is just a side.** Swap `voice_caller` for `{ human: true }` and the same prompt works as a text chat.
+- **Switching channels is one line.** Swap `voice_caller` for `{ human: true }` and the same prompt works as a text chat.
 
 ## Quick start
 
@@ -213,12 +214,12 @@ The end-of-turn silence window (400 ms) and the trailing-word check are chosen b
 
 ## Packages
 
-The voice bridge is two reusable npm packages. The demo in `agent/` and `host/` is built on them, and any other Standard Agent can be too.
+The voice channel is two reusable npm packages. The demo in `agent/` and `host/` is built on them, and any other Standard Agent can be too.
 
 | Package | Side | What it gives you |
 | --- | --- | --- |
-| [`@petehaas/standard-agents-livekit-voice`](packages/voice) | runtime (agent code) | the `voice_caller` side B handler, the `end_call` tool, speak / listen / show / caption / hangup over runtime streams, STT and TTS providers, and the `livekit.*` capability protocol (`@petehaas/standard-agents-livekit-voice/protocol`) |
-| [`@petehaas/standard-agents-livekit-host`](packages/host) | execution host (Node) | `startVoiceHost()`: creates a thread, serves the `livekit.*` capabilities, joins the LiveKit room, and runs Silero VAD, endpointing, and barge-in |
+| [`@agent-channel-streams/voice`](packages/voice) | runtime (agent code) | the `voice_caller` side B handler, the `end_call` tool, speak / listen / show / caption / hangup over runtime streams, STT and TTS providers, and the `livekit.*` capability protocol (`@agent-channel-streams/voice/protocol`) |
+| [`@agent-channel-streams/livekit-host`](packages/host) | execution host (Node) | `startVoiceHost()`: creates a thread, serves the `livekit.*` capabilities, joins the LiveKit room, and runs Silero VAD, endpointing, and barge-in |
 
 These are helper libraries, not packed agent packages, so they don't use the spec's `standardagent-` name prefix or `standardagent` keyword; those mark agent packages for runtime discovery. The demo agent could be packed as one later.
 
@@ -231,13 +232,13 @@ Versions: `@standardagents/spec` 0.45.10, the npm package these build against, i
 `agent/agents/` follows the Standard Agents Builder's standard layout: one folder per kind of definition (`agents/`, `handlers/`, `prompts/`, `tools/`, `models/`), discovered by the Builder's Vite plugin. That is why the path reads `agent/agents/agents/`. Keeping the standard layout means the agent package looks like any other Standard Agents project.
 
 ```
-packages/voice/                      @petehaas/standard-agents-livekit-voice (runtime side)
+packages/voice/                      @agent-channel-streams/voice (runtime side)
   src/protocol.ts                      the capability contract, shared with the host
   src/turn.ts                          one voice turn: speak, listen, transcribe, inject
   src/streams.ts                       runtime side of speak / listen / show / caption / hangup
   src/providers.ts, src/config.ts      OpenAI, Deepgram, ElevenLabs; chosen from thread env
   src/definitions.ts                   voice_caller handler and end_call tool options
-packages/host/                       @petehaas/standard-agents-livekit-host (execution host)
+packages/host/                       @agent-channel-streams/livekit-host (execution host)
   src/host.ts                          startVoiceHost()
   src/bridge.ts                        execution-host side of the runtime stream protocol
   src/capabilities/                    speak (playback + barge-in), listen (endpointing), show, caption, hangup

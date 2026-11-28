@@ -1,9 +1,9 @@
-# @petehaas/standard-agents-livekit-voice
+# @agent-channel-streams/voice
 
-The runtime side of a voice call for agents built on the [Standard Agent Specification](https://standardagentspec.org) 0.2.0. An independent project, not affiliated with Standard Agents or LiveKit. A side B handler speaks each side A reply and listens for the caller's answer, all through `state.runtimeStreams`. It never touches LiveKit. An execution host such as [`@petehaas/standard-agents-livekit-host`](../host) answers the streams.
+The voice channel for agents: the runtime side of a voice call, for agents built on the [Standard Agent Specification](https://standardagentspec.org) 0.2.0. An independent project, not affiliated with Standard Agents or LiveKit. A side B handler speaks each side A reply and listens for the caller's answer, all through `state.runtimeStreams`. It never touches LiveKit. An execution host such as [`@agent-channel-streams/livekit-host`](../host) answers the streams.
 
 ```bash
-npm install @petehaas/standard-agents-livekit-voice
+npm install @agent-channel-streams/voice
 ```
 
 ## Use it in an agent
@@ -11,12 +11,12 @@ npm install @petehaas/standard-agents-livekit-voice
 ```ts
 // agents/handlers/voice_caller.ts
 import { defineHandler } from '@standardagents/spec';
-import { voiceCallerHandler } from '@petehaas/standard-agents-livekit-voice';
+import { voiceCallerHandler } from '@agent-channel-streams/voice';
 export default defineHandler(voiceCallerHandler());
 
 // agents/tools/end_call.ts
 import { defineTool } from '@standardagents/spec';
-import { endCallTool } from '@petehaas/standard-agents-livekit-voice';
+import { endCallTool } from '@agent-channel-streams/voice';
 export default defineTool(endCallTool);
 
 // agents/agents/my_voice_agent.ts
@@ -50,7 +50,7 @@ Or pass your own providers: `voiceCallerHandler({ loadVoice: async (state) => ({
 
 ## The protocol
 
-`@petehaas/standard-agents-livekit-voice/protocol` has no dependencies. It defines the capability names (`livekit.speak`, `livekit.listen`, `livekit.show`, `livekit.caption`, `livekit.hangup`), the metadata for each, and the audio format: 16-bit mono PCM, 24 kHz out and 16 kHz in. Any host that serves these capabilities works with this package.
+`@agent-channel-streams/voice/protocol` has no dependencies. It defines the capability names (`livekit.speak`, `livekit.listen`, `livekit.show`, `livekit.caption`, `livekit.hangup`), the metadata for each, and the audio format: 16-bit mono PCM, 24 kHz out and 16 kHz in. Any host that serves these capabilities works with this package.
 
 ## Requirements
 

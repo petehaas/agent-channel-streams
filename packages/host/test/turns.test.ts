@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { heardPortion, pcmToWav } from '@petehaas/standard-agents-livekit-voice';
-import { LISTEN_SAMPLE_RATE, PCM_FORMAT, VOICE_PROTOCOL } from '@petehaas/standard-agents-livekit-voice/protocol';
+import { heardPortion, pcmToWav } from '@agent-channel-streams/voice';
+import { LISTEN_SAMPLE_RATE, PCM_FORMAT, VOICE_PROTOCOL } from '@agent-channel-streams/voice/protocol';
 import type { HostStream } from '../src/bridge.js';
 import { serveListen } from '../src/capabilities/listen.js';
 import { frameDb } from '../src/vad.js';
@@ -113,7 +113,7 @@ test('pcmToWav writes a valid 16 kHz mono header', () => {
 });
 
 test('end_call refuses to hang up before the caller has spoken', async () => {
-  const { endCallTool, CALL_CONNECTED, CALL_ENDED_KEY } = await import('@petehaas/standard-agents-livekit-voice');
+  const { endCallTool, CALL_CONNECTED, CALL_ENDED_KEY } = await import('@agent-channel-streams/voice');
   const values = new Map<string, unknown>();
   const stateWith = (latest: string) =>
     ({
@@ -132,7 +132,7 @@ test('end_call refuses to hang up before the caller has spoken', async () => {
 test('only a line the caller heard counts as a repeat', async () => {
   // The greeting written alongside a refused end_call was never played. Its
   // retry must be spoken, or the call opens in silence.
-  const { repeatsPrevious, wasSpoken } = await import('@petehaas/standard-agents-livekit-voice');
+  const { repeatsPrevious, wasSpoken } = await import('@agent-channel-streams/voice');
   const greeting = 'Thanks for calling Harbor Goods. What’s your three-digit order number?';
   assert.equal(repeatsPrevious(greeting, greeting), true);
   assert.equal(wasSpoken({ metadata: undefined } as never), false);

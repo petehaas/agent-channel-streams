@@ -5,7 +5,7 @@
  * the agent saw on each capability.
  */
 import 'dotenv/config';
-import { CAPABILITY } from '@petehaas/standard-agents-livekit-voice/protocol';
+import { CAPABILITY } from '@agent-channel-streams/voice/protocol';
 import {
   ExecutionHostBridge,
   FRAME_SAMPLES,
@@ -16,7 +16,7 @@ import {
   serveSpeak,
   ThreadsApi,
   type Speaker,
-} from '@petehaas/standard-agents-livekit-host';
+} from '@agent-channel-streams/livekit-host';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
