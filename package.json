@@ -1,5 +1,5 @@
 {
-  "name": "standard-agents-livekit-voice",
+  "name": "agent-channel-streams",
   "private": true,
   "type": "module",
   "workspaces": [
