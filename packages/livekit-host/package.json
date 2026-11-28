@@ -1,6 +1,6 @@
 {
   "name": "@agent-channel-streams/livekit-host",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The LiveKit execution host for the Standard Agents voice channel: connects runtime streams to a LiveKit room: playback, Silero VAD, endpointing, and barge-in.",
   "license": "MIT",
   "type": "module",
@@ -14,7 +14,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/petehaas/agent-channel-streams.git",
-    "directory": "packages/host"
+    "directory": "packages/livekit-host"
   },
   "exports": {
     ".": {
@@ -43,7 +43,7 @@
     "@livekit/rtc-node": "^1.2.3",
     "livekit-server-sdk": "^2.20.0",
     "onnxruntime-node": "1.24.3",
-    "@agent-channel-streams/voice": "^0.1.0",
+    "@agent-channel-streams/voice": "^0.1.1",
     "ws": "^8.18.0"
   },
   "devDependencies": {

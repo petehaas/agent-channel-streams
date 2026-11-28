@@ -221,7 +221,7 @@ The voice channel is two reusable npm packages. The demo in `agent/` and `host/`
 | Package | Side | What it gives you |
 | --- | --- | --- |
 | [`@agent-channel-streams/voice`](packages/voice) | runtime (agent code) | the `voice_caller` side B handler, the `end_call` tool, speak / listen / show / caption / hangup over runtime streams, STT and TTS providers, and the `livekit.*` capability protocol (`@agent-channel-streams/voice/protocol`) |
-| [`@agent-channel-streams/livekit-host`](packages/host) | execution host (Node) | `startVoiceHost()`: creates a thread, serves the `livekit.*` capabilities, joins the LiveKit room, and runs Silero VAD, endpointing, and barge-in |
+| [`@agent-channel-streams/livekit-host`](packages/livekit-host) | execution host (Node) | `startVoiceHost()`: creates a thread, serves the `livekit.*` capabilities, joins the LiveKit room, and runs Silero VAD, endpointing, and barge-in |
 
 These are helper libraries, not packed agent packages, so they don't use the spec's `standardagent-` name prefix or `standardagent` keyword; those mark agent packages for runtime discovery. The demo agent could be packed as one later.
 
@@ -240,7 +240,7 @@ packages/voice/                      @agent-channel-streams/voice (runtime side)
   src/streams.ts                       runtime side of speak / listen / show / caption / hangup
   src/providers.ts, src/config.ts      OpenAI, Deepgram, ElevenLabs, xAI; chosen from thread env
   src/definitions.ts                   voice_caller handler and end_call tool options
-packages/host/                       @agent-channel-streams/livekit-host (execution host)
+packages/livekit-host/               @agent-channel-streams/livekit-host (execution host)
   src/host.ts                          startVoiceHost()
   src/bridge.ts                        execution-host side of the runtime stream protocol
   src/capabilities/                    speak (playback + barge-in), listen (endpointing), show, caption, hangup
@@ -266,7 +266,7 @@ docs/bridge-protocol.md              how a host attaches to Builder, and spec no
 ## Tests
 
 ```bash
-npm test          # 43 tests across packages/host and host, a few seconds
+npm test          # 47 tests across packages/livekit-host and host, a few seconds
 npm run typecheck
 ```
 
@@ -287,7 +287,7 @@ The suite runs the agent's real runtime-side stream code against the host's real
 
 ## Third-party components
 
-- [Silero VAD](https://github.com/snakers4/silero-vad) (`packages/host/models/silero_vad.onnx`), MIT license.
+- [Silero VAD](https://github.com/snakers4/silero-vad) (`packages/livekit-host/models/silero_vad.onnx`), MIT license.
 - The product photos in `host/desk/products/` are AI-generated for this demo and are shared under the repository's MIT license.
 - `@livekit/noise-cancellation-node` filters background noise on the caller's mic. It works with LiveKit Cloud; elsewhere the host logs a warning and continues without it.
 

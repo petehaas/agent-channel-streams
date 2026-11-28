@@ -4,7 +4,7 @@
   "type": "module",
   "workspaces": [
     "packages/voice",
-    "packages/host",
+    "packages/livekit-host",
     "agent",
     "host"
   ],

@@ -1,6 +1,6 @@
 {
   "name": "@agent-channel-streams/voice",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A voice channel for Standard Agents: a side B handler that speaks and listens over runtime streams, plus the livekit.* capability protocol.",
   "license": "MIT",
   "type": "module",
