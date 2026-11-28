@@ -214,6 +214,189 @@ export function deepgramLive(url: string, apiKey: string, open: LiveSocketFactor
 }
 
 
+/**
+ * xAI speech to text. Batch posts a WAV to /v1/stt; live streams raw PCM over
+ * wss://api.x.ai/v1/stt. xAI's socket only takes the key as an Authorization
+ * header, so it opens through `xaiSocket` rather than a browser-style WebSocket.
+ */
+export function xaiStt(apiKey: string, model: string, language?: string, keyterms: string[] = []): SpeechToText {
+  return {
+    name: language ? `xai:${model}:${language}` : `xai:${model}`,
+    async transcribe(pcm) {
+      const form = new FormData();
+      form.append('model', model);
+      if (language) form.append('language', language);
+      for (const term of keyterms) form.append('keyterm', term);
+      // xAI requires the file to be the last field.
+      form.append('file', new Blob([pcmToWav(pcm, LISTEN_SAMPLE_RATE)], { type: 'audio/wav' }), 'utterance.wav');
+      const response = await fetch('https://api.x.ai/v1/stt', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${apiKey}` },
+        body: form,
+      });
+      if (!response.ok) return failWith('xAI transcription', response);
+      const json = (await response.json()) as { text?: string };
+      return (json.text ?? '').trim();
+    },
+    stream() {
+      const url = new URL('wss://api.x.ai/v1/stt');
+      url.searchParams.set('model', model);
+      url.searchParams.set('encoding', 'pcm');
+      url.searchParams.set('sample_rate', String(LISTEN_SAMPLE_RATE));
+      if (language) url.searchParams.set('language', language);
+      for (const term of keyterms) url.searchParams.append('keyterm', term);
+      return xaiLive(url.toString(), apiKey, xaiSocket);
+    },
+  };
+}
+
+/** Opens a WebSocket that sends headers. Tests swap in a local server. */
+export type HeaderSocketFactory = (url: string, headers: Record<string, string>) => Promise<WebSocket>;
+
+/**
+ * Workers can't pass headers to `new WebSocket`, but can upgrade through
+ * fetch. Node's WebSocket (undici) takes headers as a non-standard option.
+ */
+const xaiSocket: HeaderSocketFactory = async (url, headers) => {
+  if (typeof (globalThis as { WebSocketPair?: unknown }).WebSocketPair === 'function') {
+    const response = await fetch(url.replace(/^wss:/, 'https:'), { headers: { ...headers, Upgrade: 'websocket' } });
+    const socket = (response as Response & { webSocket?: WebSocket & { accept(): void } }).webSocket;
+    if (!socket) throw new Error(`xAI live upgrade failed (${response.status}): ${(await response.text()).slice(0, 300)}`);
+    socket.accept();
+    return socket;
+  }
+  const NodeWebSocket = WebSocket as unknown as new (url: string, init: { headers: Record<string, string> }) => WebSocket;
+  return new NodeWebSocket(url, { headers });
+};
+
+function xaiText(msg: Record<string, unknown>): string {
+  return typeof msg.text === 'string' ? msg.text.trim() : '';
+}
+
+/**
+ * One xAI live session, opened lazily on the first push like `deepgramLive`.
+ * Audio is held until the server sends transcript.created. Final segments
+ * (`is_final`) are kept by their `start` time: xAI sends a segment once when
+ * it is final and again, unchanged, when the utterance ends (`speech_final`),
+ * so the repeat replaces the first copy. `audio.done` asks for the rest, and
+ * transcript.done ends the session.
+ */
+export function xaiLive(url: string, apiKey: string, open: HeaderSocketFactory): StreamingTranscription {
+  let socket: WebSocket | null = null;
+  let ready = false;
+  let started = false;
+  let failure: string | null = null;
+  let closed = false;
+  let doneText: string | null = null;
+  let finishing = false;
+  const pending: Uint8Array<ArrayBuffer>[] = [];
+  const finals = new Map<string, string>();
+  let onClosed: () => void = () => {};
+  const closedPromise = new Promise<void>((resolve) => (onClosed = resolve));
+  const end = () => {
+    closed = true;
+    onClosed();
+  };
+  const sendDone = () => {
+    try {
+      socket!.send(JSON.stringify({ type: 'audio.done' }));
+    } catch {
+      // Already closing.
+    }
+  };
+
+  const connect = () => {
+    started = true;
+    open(url, { Authorization: `Bearer ${apiKey}` }).then(
+      (opened) => {
+        if (closed) {
+          opened.close();
+          return;
+        }
+        socket = opened;
+        socket.binaryType = 'arraybuffer';
+        socket.addEventListener('message', (event) => {
+          if (typeof event.data !== 'string') return;
+          let msg: Record<string, unknown>;
+          try {
+            msg = JSON.parse(event.data) as Record<string, unknown>;
+          } catch {
+            return;
+          }
+          if (msg.type === 'transcript.created') {
+            ready = true;
+            for (const chunk of pending.splice(0)) socket!.send(chunk);
+            if (finishing) sendDone();
+          } else if (msg.type === 'transcript.partial' && msg.is_final === true) {
+            const text = xaiText(msg);
+            if (text) finals.set(typeof msg.start === 'number' ? String(msg.start) : `#${finals.size}`, text);
+          } else if (msg.type === 'transcript.done') {
+            doneText = xaiText(msg);
+            try {
+              socket!.close(1000);
+            } catch {
+              // Ignore.
+            }
+            end();
+          } else if (msg.type === 'error') {
+            failure ??= `xAI live error: ${JSON.stringify(msg).slice(0, 300)}`;
+          }
+        });
+        socket.addEventListener('error', () => {
+          failure ??= 'xAI live socket error';
+        });
+        socket.addEventListener('close', (event) => {
+          if (doneText === null && event.code !== 1000 && event.code !== 1005) {
+            failure ??= `xAI live closed ${event.code} ${event.reason}`;
+          }
+          end();
+        });
+      },
+      (error) => {
+        failure = error instanceof Error ? error.message : String(error);
+        end();
+      },
+    );
+  };
+
+  return {
+    push(pcm) {
+      if (closed || finishing || pcm.byteLength === 0) return;
+      if (!started) connect();
+      const chunk = pcm as Uint8Array<ArrayBuffer>;
+      if (ready && socket?.readyState === 1) socket.send(chunk);
+      else pending.push(chunk);
+    },
+    async finish() {
+      if (!started) return '';
+      finishing = true;
+      if (ready) sendDone();
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const timedOut = await Promise.race([
+        closedPromise.then(() => false),
+        new Promise<boolean>((resolve) => (timer = setTimeout(() => resolve(true), LIVE_FLUSH_TIMEOUT_MS))),
+      ]);
+      clearTimeout(timer);
+      if (timedOut) {
+        this.cancel();
+        throw new Error('xAI live did not flush in time');
+      }
+      if (failure && doneText === null) throw new Error(failure);
+      // Prefer the segments; transcript.done may carry the whole text instead.
+      return [...finals.values()].join(' ').trim() || (doneText ?? '');
+    },
+    cancel() {
+      pending.length = 0;
+      try {
+        socket?.close();
+      } catch {
+        // Ignore.
+      }
+      end();
+    },
+  };
+}
+
 
 // ─── Text to speech ────────────────────────────────────────────────────────
 
@@ -296,6 +479,29 @@ export function deepgramTts(apiKey: string, model: string): TextToSpeech {
       });
       if (!response.ok) return failWith('Deepgram speak', response);
       if (!response.body) throw new Error('Deepgram speak returned no body.');
+      return response.body;
+    },
+  };
+}
+
+/** xAI text to speech: raw 24 kHz PCM from /v1/tts, passed through as it arrives. */
+export function xaiTts(apiKey: string, voice: string, language: string): TextToSpeech {
+  return {
+    name: `xai:${voice}`,
+    async synthesize(text, signal) {
+      const response = await fetch('https://api.x.ai/v1/tts', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text,
+          voice_id: voice,
+          language,
+          output_format: { codec: 'pcm', sample_rate: SPEAK_SAMPLE_RATE },
+        }),
+        signal,
+      });
+      if (!response.ok) return failWith('xAI speech', response);
+      if (!response.body) throw new Error('xAI speech returned no body.');
       return response.body;
     },
   };

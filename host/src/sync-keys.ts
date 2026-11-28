@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { log, resolveToken } from '@agent-channel-streams/livekit-host';
 
-const NAMES = ['OPENAI_API_KEY', 'DEEPGRAM_API_KEY', 'ELEVENLABS_API_KEY', 'ELEVENLABS_VOICE_ID'];
-const TEXT_NAMES = new Set(['ELEVENLABS_VOICE_ID']);
+const NAMES = ['OPENAI_API_KEY', 'DEEPGRAM_API_KEY', 'ELEVENLABS_API_KEY', 'ELEVENLABS_VOICE_ID', 'XAI_API_KEY', 'XAI_TTS_VOICE'];
+const TEXT_NAMES = new Set(['ELEVENLABS_VOICE_ID', 'XAI_TTS_VOICE']);
 
 function readDevVars(path: string): Record<string, string> {
   const values: Record<string, string> = {};

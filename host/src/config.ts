@@ -17,7 +17,7 @@ function number(name: string, fallback: number): number {
 /** Thread env passed through to the agent: provider choices only, never keys. */
 function threadEnv(): Record<string, string> {
   const env: Record<string, string> = {};
-  for (const name of ['VOICE_STT_PROVIDER', 'VOICE_TTS_PROVIDER', 'VOICE_STT_LANGUAGE', 'OPENAI_TTS_VOICE', 'OPENAI_TTS_INSTRUCTIONS', 'DEEPGRAM_TTS_MODEL']) {
+  for (const name of ['VOICE_STT_PROVIDER', 'VOICE_TTS_PROVIDER', 'VOICE_STT_LANGUAGE', 'OPENAI_TTS_VOICE', 'OPENAI_TTS_INSTRUCTIONS', 'DEEPGRAM_TTS_MODEL', 'XAI_STT_MODEL', 'XAI_TTS_VOICE']) {
     if (process.env[name]) env[name] = process.env[name]!;
   }
   return env;

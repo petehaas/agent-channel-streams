@@ -6,7 +6,7 @@ ENCRYPTION_KEY=
 # Lets you sign in to the local admin UI without a platform account (user "admin").
 SUPER_ADMIN_PASSWORD=
 
-# OpenAI: the reply model, and speech too unless you choose Deepgram or ElevenLabs.
+# OpenAI: the reply model, and speech too unless you choose Deepgram, ElevenLabs, or xAI.
 OPENAI_API_KEY=
 
 # Optional: a Standard Agents platform key, if you use the platform.
@@ -18,3 +18,5 @@ OPENAI_API_KEY=
 # DEEPGRAM_API_KEY=
 # ELEVENLABS_API_KEY=
 # ELEVENLABS_VOICE_ID=
+# XAI_API_KEY=
+# XAI_TTS_VOICE=

@@ -40,11 +40,11 @@ Read from thread env through `state.env()`:
 
 | Variable | Values |
 | --- | --- |
-| `VOICE_STT_PROVIDER` | `openai` (default), `deepgram` (live transcription while the caller talks) |
-| `VOICE_TTS_PROVIDER` | `openai` (default), `deepgram`, `elevenlabs` |
-| `OPENAI_API_KEY`, `DEEPGRAM_API_KEY`, `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | provider keys |
+| `VOICE_STT_PROVIDER` | `openai` (default), `deepgram` or `xai` (live transcription while the caller talks) |
+| `VOICE_TTS_PROVIDER` | `openai` (default), `deepgram`, `elevenlabs`, `xai` |
+| `OPENAI_API_KEY`, `DEEPGRAM_API_KEY`, `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `XAI_API_KEY` | provider keys |
 | `VOICE_STT_LANGUAGE`, `VOICE_STT_KEYTERMS` | language hint, comma-separated words to expect |
-| `OPENAI_STT_MODEL`, `OPENAI_TTS_MODEL`, `OPENAI_TTS_VOICE`, `OPENAI_TTS_INSTRUCTIONS`, `DEEPGRAM_MODEL`, `DEEPGRAM_TTS_MODEL`, `ELEVENLABS_MODEL` | model and voice overrides |
+| `OPENAI_STT_MODEL`, `OPENAI_TTS_MODEL`, `OPENAI_TTS_VOICE`, `OPENAI_TTS_INSTRUCTIONS`, `DEEPGRAM_MODEL`, `DEEPGRAM_TTS_MODEL`, `ELEVENLABS_MODEL`, `XAI_STT_MODEL`, `XAI_TTS_VOICE` | model and voice overrides |
 
 Or pass your own providers: `voiceCallerHandler({ loadVoice: async (state) => ({ stt, tts }) })`.
 
