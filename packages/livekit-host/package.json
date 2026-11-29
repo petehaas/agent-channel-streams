@@ -1,6 +1,6 @@
 {
   "name": "@agent-channel-streams/livekit-host",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "The LiveKit execution host for the Standard Agents voice channel: connects runtime streams to a LiveKit room: playback, Silero VAD, endpointing, and barge-in.",
   "license": "MIT",
   "type": "module",
@@ -42,12 +42,12 @@
     "@livekit/noise-cancellation-node": "0.3.1",
     "@livekit/rtc-node": "^1.2.3",
     "livekit-server-sdk": "^2.20.0",
-    "onnxruntime-node": "1.24.3",
+    "onnxruntime-node": "1.31.1",
     "@agent-channel-streams/voice": "^0.1.1",
     "ws": "^8.18.0"
   },
   "devDependencies": {
-    "@standardagents/spec": "0.45.10",
+    "@standardagents/spec": "0.45.13",
     "@types/node": "^24.0.0",
     "@types/ws": "^8.5.0",
     "tsx": "^4.20.0",

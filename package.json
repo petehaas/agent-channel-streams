@@ -16,5 +16,10 @@
     "postinstall": "npm run build",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm test --workspaces --if-present"
+  },
+  "overrides": {
+    "zod": "^4.6.7",
+    "undici": "^7.30.2",
+    "sharp": "^0.35.6"
   }
 }
