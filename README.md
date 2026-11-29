@@ -41,7 +41,7 @@ If the caller talks over the agent, the host stops playback within about 240 ms 
 
 ## Quick start
 
-You need Node 22+, a LiveKit project ([LiveKit Cloud](https://cloud.livekit.io) works on the free tier), and an OpenAI API key for the reply model. Speech can use the same OpenAI key, or a [Deepgram](https://deepgram.com) key for the lowest latency (see [Choosing speech providers](#choosing-speech-providers)).
+You need Node 22+, a LiveKit project ([LiveKit Cloud](https://cloud.livekit.io) works on the free tier), an [OpenRouter](https://openrouter.ai) API key for the reply model, and an OpenAI API key for speech. Speech can instead use a [Deepgram](https://deepgram.com) key for the lowest latency (see [Choosing speech providers](#choosing-speech-providers)).
 
 ### 1. Create a LiveKit project
 
@@ -69,8 +69,9 @@ Fill in `.dev.vars`. For the key, run `openssl rand -hex 16` in a terminal and p
 ```dotenv
 ENCRYPTION_KEY=<output of openssl rand -hex 16>
 SUPER_ADMIN_PASSWORD=<a password you choose>  # local admin UI only
-OPENAI_API_KEY=sk-...
-# DEEPGRAM_API_KEY=...   optional, for the fastest turns
+OPENROUTER_API_KEY=sk-or-...   # the reply model
+OPENAI_API_KEY=sk-...          # speech, unless you choose another provider
+# DEEPGRAM_API_KEY=...         optional, for the fastest turns
 ```
 
 ```bash
@@ -169,7 +170,7 @@ Captions and timings travel as LiveKit data packets on the `sa-voice.events` top
 | Setup | Keys | Feel |
 | --- | --- | --- |
 | OpenAI for everything (default) | `OPENAI_API_KEY` | Simplest. Steerable, expressive voice. About 2–2.5 s per plain answer in our tests. |
-| Deepgram STT + TTS, OpenAI reply model | `OPENAI_API_KEY`, `DEEPGRAM_API_KEY` | Fastest. Live transcription and about 0.3 s to first audio. About 1.5–1.8 s per plain answer. |
+| Deepgram STT + TTS | `DEEPGRAM_API_KEY` | Fastest. Live transcription and about 0.3 s to first audio. About 1.5–1.8 s per plain answer. |
 | ElevenLabs TTS | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | Most expressive voices. |
 | xAI STT + TTS | `XAI_API_KEY` | Live transcription like Deepgram, 25 Grok voices, and speech tags such as `[laugh]`. Not yet timed in this repo. |
 
@@ -198,7 +199,20 @@ These are agent-side, read through `state.env()`, so they can be set per instanc
 | `ELEVENLABS_MODEL` | | `eleven_flash_v2_5` |
 | `XAI_STT_MODEL`, `XAI_TTS_VOICE` | | `grok-voice-transcribe-2.0`, `eve`. xAI TTS speaks in `VOICE_STT_LANGUAGE` |
 
-The reply model is set in `agent/agents/models/voice_fast.ts`. It is the largest remaining share of each turn's latency, so a faster model is the next lever.
+### The reply model
+
+Side A's reply model is the largest share of each turn's delay. The demo uses MiniMax M3.1 Flash through OpenRouter (`agent/agents/models/voice_openrouter.ts`), with OpenRouter's `sort: 'latency'` routing. To use OpenAI directly instead, set the `order_support` prompt's `model` to `voice_fast` (`gpt-6-luna`).
+
+Measured on real calls with Deepgram speech, from the end of the caller's speech to the start of the agent's reply:
+
+| Reply model | Order lookup turn | Notes |
+| --- | --- | --- |
+| `minimax/minimax-m3.1-flash` via OpenRouter (default) | 1.6–2.0 s | Followed the prompt, including the two-step change |
+| `gpt-6-luna`, OpenAI directly | about 3.2 s | |
+| `anthropic/claude-haiku-5.5` via OpenRouter | about 4.7 s | Misread one tracking scan |
+| `google/gemini-2.5-flash-lite` via OpenRouter | 13.6 s | Left a "[Your Name]" placeholder and looked the order up twice |
+
+A quick time-to-first-token test did not predict these: Flash Lite was fastest there. Try a new model on a real call before switching.
 
 ### Turn taking
 
@@ -250,7 +264,7 @@ agent/                               demo: Standard Agents Builder project
   agents/agents/voice_concierge.ts     the agent: side A order_support prompt + side B voice_caller handler
   agents/handlers/voice_caller.ts      wraps the package's handler
   agents/prompts/order_support.ts      side A: spoken-style prompt; knows about interruptions
-  agents/models/voice_fast.ts          the reply model
+  agents/models/voice_openrouter.ts    the reply model (OpenRouter); voice_fast.ts is OpenAI directly
   agents/tools/                        lookup_order, track_package, request_delivery_change,
                                        request_return, confirm_change, cancel_change, end_call
   agents/agents/stream_probe.ts        keyless self-test agent

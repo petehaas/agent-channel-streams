@@ -1,8 +1,9 @@
 import { defineModel } from '@standardagents/spec';
 import { openai } from '@standardagents/openai';
 
-// Voice turns are latency-bound, so the reply model should be small and fast.
-// Swap in any provider package; the voice side does not depend on this choice.
+// The reply model on OpenAI directly. The demo uses voice_openrouter instead,
+// which was faster on real calls; set the order_support prompt's model to
+// 'voice_fast' to use this one. The voice side does not depend on this choice.
 export default defineModel({
   name: 'voice_fast',
   provider: openai,

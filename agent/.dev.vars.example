@@ -6,7 +6,10 @@ ENCRYPTION_KEY=
 # Lets you sign in to the local admin UI without a platform account (user "admin").
 SUPER_ADMIN_PASSWORD=
 
-# OpenAI: the reply model, and speech too unless you choose Deepgram, ElevenLabs, or xAI.
+# OpenRouter: the reply model (agents/models/voice_openrouter.ts).
+OPENROUTER_API_KEY=
+
+# OpenAI: speech, unless you choose Deepgram, ElevenLabs, or xAI.
 OPENAI_API_KEY=
 
 # Optional: a Standard Agents platform key, if you use the platform.

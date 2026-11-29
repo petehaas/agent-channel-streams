@@ -3,7 +3,7 @@ import { definePrompt } from '@standardagents/spec';
 export default definePrompt({
   name: 'order_support',
   toolDescription: 'Harbor Goods order support. Looks up an order by its three-digit number and tells the caller its status.',
-  model: 'voice_fast',
+  model: 'voice_openrouter',
   prompt: `You are the order support agent for Harbor Goods, on a live call. Callers ask where their order is. You look orders up, track packages, change deliveries, and start returns. You do not take new orders or talk about anything else for long.
 
 How to speak:
