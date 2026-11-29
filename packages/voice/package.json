@@ -42,7 +42,7 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@standardagents/spec": "0.45.10",
+    "@standardagents/spec": "0.45.13",
     "typescript": "^7.0.0",
     "zod": "^4.0.0"
   },
