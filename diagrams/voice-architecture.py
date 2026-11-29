@@ -68,8 +68,8 @@ box(1660,840,600,260,IND,'Side B · handler',['voice_caller · no model','the on
 
 # voice package: side B's handler and the speech services
 a("<rect x='1600' y='1150' width='720' height='500' rx='26' fill='none' stroke='#4b54a8' stroke-width='3' stroke-dasharray='6 8'/>")
-box(1640,1300,300,240,IND,'Speech to text',['Deepgram (live)','or OpenAI'],ts=32,ls=26)
-box(1980,1300,300,240,IND,'Text to speech',['Deepgram, OpenAI,','or ElevenLabs'],ts=32,ls=26)
+box(1640,1300,300,240,IND,'Speech to text',['Deepgram or xAI (live),','or OpenAI'],ts=32,ls=26)
+box(1980,1300,300,240,IND,'Text to speech',['Deepgram, OpenAI,','ElevenLabs, or xAI'],ts=32,ls=26)
 a("<text x='1790' y='1580' text-anchor='middle' font-size='22' fill='#2b2b33'>4  transcribe, live</text><text x='2130' y='1580' text-anchor='middle' font-size='22' fill='#2b2b33'>9  synthesize, streamed</text>")
 tag(1960,1650,'@agent-channel-streams/voice','#4b54a8','mid')
 
@@ -85,7 +85,7 @@ arrow([(1400,1020),(1656,1020)]); badge(1430,1060,8,'#4b54a8')
 # thread <-> A
 arrow([(880,920),(664,920)]); badge(700,880,6,'#4b54a8')
 arrow([(660,1020),(876,1020)]); badge(700,1060,7,'#4b54a8')
-note(130,1180,['5  caller’s words, as side B’s message   ·   6  side A’s turn','7  reply text   ·   8  side B’s turn: speak the reply'],col='#2b2b33',size=24)
+note(740,1180,['5  caller’s words, as side B’s message   ·   6  side A’s turn','7  reply text   ·   8  side B’s turn: speak the reply'],col='#2b2b33',size=24)
 
 # B <-> STT / TTS
 arrow([(1740,1100),(1740,1296)]); arrow([(1840,1296),(1840,1104)]); badge(1760,1225,4,'#4b54a8')
@@ -95,12 +95,20 @@ arrow([(2080,1100),(2080,1296)]); arrow([(2180,1296),(2180,1104)]); badge(2100,1
 arrow([(600,840),(600,736),(1440,736),(1440,480),(1700,480),(1700,414)],dashed=True,color='#b8732e')
 note(630,722,['tool cards: livekit.show stream → host → show_card RPC → desk'],col='#b8732e',size=22)
 
+# side A's reply model, through OpenRouter
+arrow([(300,1100),(300,1286)]); arrow([(460,1286),(460,1104)])
+a("<rect x='318' y='1176' width='128' height='34' fill='#f5f6fc'/>")
+a("<text x='382' y='1202' text-anchor='middle' font-size='22' fill='#2b2b33'>each step</text>")
+box(100,1290,560,230,NEU,'Reply model',['MiniMax M3.1 Flash','via OpenRouter, fastest host'],ts=36,ls=26)
+tag(380,1574,'@standardagents/openrouter','#4b54a8','mid')
+
 # spec note
-a("<rect x='100' y='1290' width='1380' height='190' rx='20' fill='#ffffff' stroke='#c9cce3' stroke-width='2'/>")
-note(130,1340,['Spec surface the voice package uses (ThreadState):'],col='#1b1b1f',size=26,weight='700')
-note(130,1384,['runtime streams · thread messages · thread values · env'],col='#2b2b33',size=26)
-note(130,1428,['Capability names (livekit.*) are this repo’s proposal. The spec keeps them'],col='#5a5d70',size=23)
-note(130,1460,['opaque and does not yet define how an execution host attaches.'],col='#5a5d70',size=23)
+a("<rect x='720' y='1290' width='840' height='250' rx='20' fill='#ffffff' stroke='#c9cce3' stroke-width='2'/>")
+note(750,1340,['Spec surface the voice package uses:'],col='#1b1b1f',size=26,weight='700')
+note(750,1384,['runtime streams · thread messages · values · env'],col='#2b2b33',size=26)
+note(750,1432,['Capability names (livekit.*) are this repo’s proposal.'],col='#5a5d70',size=23)
+note(750,1466,['The spec keeps them opaque and does not yet'],col='#5a5d70',size=23)
+note(750,1500,['define how an execution host attaches.'],col='#5a5d70',size=23)
 
 a("</svg>")
 open(sys.argv[1],'w').write('\n'.join(out))
