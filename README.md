@@ -21,7 +21,7 @@ The Standard Agent is `voice_concierge`, and it is both sides together. The spec
 
 1. **Side A** is an ordinary prompt (`order_support`). It reads a transcript and writes a short text reply. It doesn't know it's on a call.
 2. **Side B** is a handler (`voice_caller`), which is deterministic code with no model. On each reply it:
-   - calls TTS from the Worker and **pipes the PCM into a `livekit.speak` stream** as it arrives, so playback starts before synthesis ends;
+   - calls TTS from the Worker and **pipes the PCM into a** `livekit.speak` **stream** as it arrives, so playback starts before synthesis ends;
    - opens `livekit.listen` and reads the caller's next utterance back as PCM. With Deepgram, that audio is **transcribed live while the caller is still talking**, so the end of their turn leaves only a short flush;
    - keeps listening when the words trail off ("Okay, and…"), so a pause mid-sentence is not answered as a whole turn;
    - injects the transcript as side B's message, which starts side A's next turn.
@@ -43,7 +43,7 @@ If the caller talks over the agent, the host stops playback within about 240 ms 
 
 You need Node 22+, a LiveKit project ([LiveKit Cloud](https://cloud.livekit.io) works on the free tier), an [OpenRouter](https://openrouter.ai) API key for the reply model, and an OpenAI API key for speech. Speech can instead use a [Deepgram](https://deepgram.com) key for the lowest latency (see [Choosing speech providers](#choosing-speech-providers)).
 
-### 1. Create a LiveKit project
+### 1. Create a LiveKit project (free)
 
 LiveKit carries the audio between the caller's browser and the agent. The free tier of LiveKit Cloud is enough for this demo.
 
