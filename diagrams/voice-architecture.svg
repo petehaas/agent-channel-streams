@@ -53,12 +53,12 @@
 <rect x='1600' y='1150' width='720' height='500' rx='26' fill='none' stroke='#4b54a8' stroke-width='3' stroke-dasharray='6 8'/>
 <rect x='1640' y='1300' width='300' height='240' rx='26' fill='#eceef9' stroke='#4b54a8' stroke-width='4'/>
 <text x='1790.0' y='1387.7' text-anchor='middle' font-size='32' font-weight='700' fill='#1b1b1f'>Speech to text</text>
-<text x='1790.0' y='1432.8' text-anchor='middle' font-size='26' fill='#2b2b33'>Deepgram (live)</text>
+<text x='1790.0' y='1432.8' text-anchor='middle' font-size='26' fill='#2b2b33'>Deepgram or xAI (live),</text>
 <text x='1790.0' y='1473.1' text-anchor='middle' font-size='26' fill='#2b2b33'>or OpenAI</text>
 <rect x='1980' y='1300' width='300' height='240' rx='26' fill='#eceef9' stroke='#4b54a8' stroke-width='4'/>
 <text x='2130.0' y='1387.7' text-anchor='middle' font-size='32' font-weight='700' fill='#1b1b1f'>Text to speech</text>
 <text x='2130.0' y='1432.8' text-anchor='middle' font-size='26' fill='#2b2b33'>Deepgram, OpenAI,</text>
-<text x='2130.0' y='1473.1' text-anchor='middle' font-size='26' fill='#2b2b33'>or ElevenLabs</text>
+<text x='2130.0' y='1473.1' text-anchor='middle' font-size='26' fill='#2b2b33'>ElevenLabs, or xAI</text>
 <text x='1790' y='1580' text-anchor='middle' font-size='22' fill='#2b2b33'>4  transcribe, live</text><text x='2130' y='1580' text-anchor='middle' font-size='22' fill='#2b2b33'>9  synthesize, streamed</text>
 <rect x='1771.2' y='1626' width='377.59999999999997' height='36' rx='18' fill='#ffffff' stroke='#4b54a8' stroke-width='2'/>
 <text x='1960.0' y='1651' text-anchor='middle' font-size='21' font-weight='600' fill='#4b54a8'>@agent-channel-streams/voice</text>
@@ -84,8 +84,8 @@
 <circle cx='700' cy='880' r='21' fill='#4b54a8'/><text x='700' y='889' text-anchor='middle' font-size='25' font-weight='700' fill='#fff'>6</text>
 <path d='M660,1020 L876,1020' fill='none' stroke='#4a4a52' stroke-width='4' marker-end='url(#ah)'/>
 <circle cx='700' cy='1060' r='21' fill='#4b54a8'/><text x='700' y='1069' text-anchor='middle' font-size='25' font-weight='700' fill='#fff'>7</text>
-<text x='130' y='1180' font-size='24' font-weight='400' fill='#2b2b33'>5  caller’s words, as side B’s message   ·   6  side A’s turn</text>
-<text x='130' y='1216' font-size='24' font-weight='400' fill='#2b2b33'>7  reply text   ·   8  side B’s turn: speak the reply</text>
+<text x='740' y='1180' font-size='24' font-weight='400' fill='#2b2b33'>5  caller’s words, as side B’s message   ·   6  side A’s turn</text>
+<text x='740' y='1216' font-size='24' font-weight='400' fill='#2b2b33'>7  reply text   ·   8  side B’s turn: speak the reply</text>
 <path d='M1740,1100 L1740,1296' fill='none' stroke='#4a4a52' stroke-width='4' marker-end='url(#ah)'/>
 <path d='M1840,1296 L1840,1104' fill='none' stroke='#4a4a52' stroke-width='4' marker-end='url(#ah)'/>
 <circle cx='1760' cy='1225' r='21' fill='#4b54a8'/><text x='1760' y='1234' text-anchor='middle' font-size='25' font-weight='700' fill='#fff'>4</text>
@@ -94,9 +94,20 @@
 <circle cx='2100' cy='1225' r='21' fill='#4b54a8'/><text x='2100' y='1234' text-anchor='middle' font-size='25' font-weight='700' fill='#fff'>9</text>
 <path d='M600,840 L600,736 L1440,736 L1440,480 L1700,480 L1700,414' fill='none' stroke='#b8732e' stroke-width='4' stroke-dasharray='14 10' marker-end='url(#ahd)'/>
 <text x='630' y='722' font-size='22' font-weight='400' fill='#b8732e'>tool cards: livekit.show stream → host → show_card RPC → desk</text>
-<rect x='100' y='1290' width='1380' height='190' rx='20' fill='#ffffff' stroke='#c9cce3' stroke-width='2'/>
-<text x='130' y='1340' font-size='26' font-weight='700' fill='#1b1b1f'>Spec surface the voice package uses (ThreadState):</text>
-<text x='130' y='1384' font-size='26' font-weight='400' fill='#2b2b33'>runtime streams · thread messages · thread values · env</text>
-<text x='130' y='1428' font-size='23' font-weight='400' fill='#5a5d70'>Capability names (livekit.*) are this repo’s proposal. The spec keeps them</text>
-<text x='130' y='1460' font-size='23' font-weight='400' fill='#5a5d70'>opaque and does not yet define how an execution host attaches.</text>
+<path d='M300,1100 L300,1286' fill='none' stroke='#4a4a52' stroke-width='4' marker-end='url(#ah)'/>
+<path d='M460,1286 L460,1104' fill='none' stroke='#4a4a52' stroke-width='4' marker-end='url(#ah)'/>
+<rect x='318' y='1176' width='128' height='34' fill='#f5f6fc'/>
+<text x='382' y='1202' text-anchor='middle' font-size='22' fill='#2b2b33'>each step</text>
+<rect x='100' y='1290' width='560' height='230' rx='26' fill='#ffffff' stroke='#7a7f99' stroke-width='4'/>
+<text x='380.0' y='1372.7' text-anchor='middle' font-size='36' font-weight='700' fill='#1b1b1f'>Reply model</text>
+<text x='380.0' y='1419.4' text-anchor='middle' font-size='26' fill='#2b2b33'>MiniMax M3.1 Flash</text>
+<text x='380.0' y='1459.7' text-anchor='middle' font-size='26' fill='#2b2b33'>via OpenRouter, fastest host</text>
+<rect x='203.4' y='1550' width='353.2' height='36' rx='18' fill='#ffffff' stroke='#4b54a8' stroke-width='2'/>
+<text x='380.0' y='1575' text-anchor='middle' font-size='21' font-weight='600' fill='#4b54a8'>@standardagents/openrouter</text>
+<rect x='720' y='1290' width='840' height='250' rx='20' fill='#ffffff' stroke='#c9cce3' stroke-width='2'/>
+<text x='750' y='1340' font-size='26' font-weight='700' fill='#1b1b1f'>Spec surface the voice package uses:</text>
+<text x='750' y='1384' font-size='26' font-weight='400' fill='#2b2b33'>runtime streams · thread messages · values · env</text>
+<text x='750' y='1432' font-size='23' font-weight='400' fill='#5a5d70'>Capability names (livekit.*) are this repo’s proposal.</text>
+<text x='750' y='1466' font-size='23' font-weight='400' fill='#5a5d70'>The spec keeps them opaque and does not yet</text>
+<text x='750' y='1500' font-size='23' font-weight='400' fill='#5a5d70'>define how an execution host attaches.</text>
 </svg>
