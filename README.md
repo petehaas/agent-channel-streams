@@ -167,12 +167,16 @@ Captions and timings travel as LiveKit data packets on the `sa-voice.events` top
 
 ### Choosing speech providers
 
+Speech is separate from the reply model: every setup below also needs `OPENROUTER_API_KEY` for side A's reply model (see [The reply model](#the-reply-model)). OpenRouter is not used for speech, because it has no live transcription.
+
 | Setup | Keys | Feel |
 | --- | --- | --- |
-| OpenAI for everything (default) | `OPENAI_API_KEY` | Simplest. Steerable, expressive voice. About 2–2.5 s per plain answer in our tests. |
-| Deepgram STT + TTS | `DEEPGRAM_API_KEY` | Fastest. Live transcription and about 0.3 s to first audio. About 1.5–1.8 s per plain answer. |
+| OpenAI STT + TTS (default) | `OPENAI_API_KEY` | Simplest. Steerable, expressive voice. Transcribes only after the caller stops talking, so it is the slowest. |
+| Deepgram STT + TTS | `DEEPGRAM_API_KEY` | Fastest. Live transcription and about 0.3 s to first audio. With the MiniMax reply model, 1.6–2.0 s from the end of the caller's speech to the reply, lookups included. |
 | ElevenLabs TTS | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | Most expressive voices. |
-| xAI STT + TTS | `XAI_API_KEY` | Live transcription like Deepgram, 25 Grok voices, and speech tags such as `[laugh]`. Not yet timed in this repo. |
+| xAI STT + TTS | `XAI_API_KEY` | Live transcription like Deepgram (0.12–0.44 s after the caller stopped, in our call), 25 Grok voices, and speech tags such as `[laugh]`. |
+
+OpenAI speech and ElevenLabs have not been timed with the MiniMax reply model yet.
 
 Put keys in `agent/.dev.vars`; `npm start` in `host/` copies them into the runtime as instance variables. Choose providers in `host/.env`, which passes the choice (never a key) to the thread:
 
