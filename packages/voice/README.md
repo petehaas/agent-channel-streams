@@ -50,7 +50,7 @@ Or pass your own providers: `voiceCallerHandler({ loadVoice: async (state) => ({
 
 ## The protocol
 
-`@agent-channel-streams/voice/protocol` has no dependencies. It defines the capability names (`livekit.speak`, `livekit.listen`, `livekit.show`, `livekit.caption`, `livekit.hangup`), the metadata for each, and the audio format: 16-bit mono PCM, 24 kHz out and 16 kHz in. Any host that serves these capabilities works with this package.
+`@agent-channel-streams/voice/protocol` has no dependencies. It defines the capability names (`voice.speak`, `voice.listen`, `voice.show`, `voice.caption`, `voice.hangup`), the metadata for each, and the audio format: 16-bit mono PCM, 24 kHz out and 16 kHz in. Any host that serves these capabilities works with this package.
 
 ## Requirements
 

@@ -93,7 +93,7 @@ arrow([(2080,1100),(2080,1296)]); arrow([(2180,1296),(2180,1104)]); badge(2100,1
 
 # cards path (dashed)
 arrow([(600,840),(600,736),(1440,736),(1440,480),(1700,480),(1700,414)],dashed=True,color='#b8732e')
-note(630,722,['tool cards: livekit.show stream → host → show_card RPC → desk'],col='#b8732e',size=22)
+note(630,722,['tool cards: voice.show stream → host → show_card RPC → desk'],col='#b8732e',size=22)
 
 # side A's reply model, through OpenRouter
 arrow([(300,1100),(300,1286)]); arrow([(460,1286),(460,1104)])

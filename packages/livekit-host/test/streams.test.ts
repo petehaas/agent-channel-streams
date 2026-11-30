@@ -147,9 +147,9 @@ test('listen ends with zero bytes when the caller stays silent', async () => {
 });
 
 test('an unknown capability is refused, not hung', async () => {
-  const opened = await runtime.runtimeStreams.open({ capability: 'livekit.video', timeoutMs: 2000 });
+  const opened = await runtime.runtimeStreams.open({ capability: 'voice.video', timeoutMs: 2000 });
   assert.equal(opened.ok, false);
-  assert.match(opened.ok ? '' : opened.error, /no "livekit.video" capability/);
+  assert.match(opened.ok ? '' : opened.error, /no "voice.video" capability/);
 });
 
 test('a runtime abort mid-playback stops the speaker without crashing the host', async () => {

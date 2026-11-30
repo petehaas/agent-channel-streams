@@ -36,7 +36,7 @@ export default defineHandler({
 
     const spoken = await speak(streams, toneTts, 'probe tone', { bargeIn: false });
     const heard = await listen(streams, { endSilenceMs: 300, noSpeechTimeoutMs: 3_000, maxUtteranceMs: 5_000 });
-    const refused = await streams.open({ capability: 'livekit.does_not_exist', timeoutMs: 3_000 });
+    const refused = await streams.open({ capability: 'voice.does_not_exist', timeoutMs: 3_000 });
     if (refused.ok) refused.stream.close();
 
     await state.injectMessage({

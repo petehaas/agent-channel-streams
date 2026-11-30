@@ -14,15 +14,15 @@ export const VOICE_PROTOCOL = 'sa-voice/0';
 
 export const CAPABILITY = {
   /** Runtime writes PCM; the host plays it into the room. */
-  speak: 'livekit.speak',
+  speak: 'voice.speak',
   /** The host writes the caller's next utterance as PCM; the runtime reads it. */
-  listen: 'livekit.listen',
+  listen: 'voice.listen',
   /** The host leaves the room once queued audio has played. */
-  hangup: 'livekit.hangup',
+  hangup: 'voice.hangup',
   /** The host shows a card on the caller's screen via LiveKit RPC `show_card`. */
-  show: 'livekit.show',
+  show: 'voice.show',
   /** The host shows a line of transcript on the caller's screen. Fire and forget. */
-  caption: 'livekit.caption',
+  caption: 'voice.caption',
 } as const;
 
 /** LiveKit data topic the desk listens on for captions, presence, and latency. */

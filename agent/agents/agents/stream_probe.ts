@@ -9,7 +9,7 @@ import { defineAgent } from '@standardagents/spec';
 export default defineAgent({
   name: 'stream_probe',
   title: 'Runtime Stream Probe',
-  description: 'Exercises livekit.speak and livekit.listen without a model or speech provider.',
+  description: 'Exercises voice.speak and voice.listen without a model or speech provider.',
   sideA: { label: 'Probe', handler: 'stream_probe' },
   sideB: { label: 'Tester', human: true },
   maxSessionTurns: 10,
