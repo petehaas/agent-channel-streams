@@ -44,7 +44,7 @@ function toSamples(bytes: Uint8Array): Int16Array {
 }
 
 /**
- * Serve `livekit.speak`: play the runtime's PCM into the room as it arrives.
+ * Serve `voice.speak`: play the runtime's PCM into the room as it arrives.
  * Report how much the caller heard, then end the stream.
  */
 export async function serveSpeak(

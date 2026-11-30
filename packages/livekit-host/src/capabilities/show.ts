@@ -8,7 +8,7 @@ export interface CardScreen {
 }
 
 /**
- * Serve `livekit.show`: forward the card to the caller with a LiveKit
+ * Serve `voice.show`: forward the card to the caller with a LiveKit
  * RPC, then end the stream.
  */
 export async function serveShow(stream: HostStream, screen: CardScreen) {

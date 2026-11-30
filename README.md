@@ -9,9 +9,9 @@ The Standard Agent Specification has no voice support today. This repo shows tha
 - **A channel is how side B reaches a person.** The spec gives an agent two sides, each a human, a prompt, or a handler. Text chat is the built-in channel: `sideB: { human: true }`. The voice channel puts a handler on side B that speaks and listens, and adds what text can't do, like barge-in and cards on the caller's screen. Side A, the prompt and its tools, is the same on either channel.
 - **"Channel" is this repo's word, not the spec's.** It names a pattern built from spec parts (a side B handler plus runtime streams), not a new spec concept. Likewise, "room" here always means a LiveKit room, not a spec user room (`defineUserRoom`).
 - **Only spec APIs on the agent side.** The voice code uses `ThreadState` from the spec (runtime streams, thread values, messages, env), so it should run on any runtime that implements runtime streams.
-- **Capability names are a proposal.** The spec treats capability names as opaque and defines none for audio. `livekit.speak`, `livekit.listen`, and the rest are this repo's contract, offered as a starting point for a shared vocabulary ([docs/bridge-protocol.md](docs/bridge-protocol.md)).
+- **Capability names are a proposal.** The spec treats capability names as opaque and defines none for audio. `voice.speak`, `voice.listen`, and the rest are this repo's contract, offered as a starting point for a shared vocabulary ([docs/bridge-protocol.md](docs/bridge-protocol.md)).
 
-![One voice turn in 12 steps: the caller's browser, LiveKit, and the execution host; inside the Standard Agents Builder runtime, the Standard Agent voice_concierge is both sides together: side A (the order_support prompt, whose reply model is MiniMax M3.1 Flash through OpenRouter) and side B (the voice_caller handler, the only part that touches audio) exchange text only through thread messages. Tool cards reach the screen over the livekit.show runtime stream.](diagrams/voice-architecture.png)
+![One voice turn in 12 steps: the caller's browser, LiveKit, and the execution host; inside the Standard Agents Builder runtime, the Standard Agent voice_concierge is both sides together: side A (the order_support prompt, whose reply model is MiniMax M3.1 Flash through OpenRouter) and side B (the voice_caller handler, the only part that touches audio) exchange text only through thread messages. Tool cards reach the screen over the voice.show runtime stream.](diagrams/voice-architecture.png)
 
 The diagram is drawn by [diagrams/voice-architecture.py](diagrams/voice-architecture.py); edit that and regenerate the SVG.
 
@@ -21,8 +21,8 @@ The Standard Agent is `voice_concierge`, and it is both sides together. The spec
 
 1. **Side A** is an ordinary prompt (`order_support`). It reads a transcript and writes a short text reply. It doesn't know it's on a call.
 2. **Side B** is a handler (`voice_caller`), which is deterministic code with no model. On each reply it:
-   - calls TTS from the Worker and **pipes the PCM into a** `livekit.speak` **stream** as it arrives, so playback starts before synthesis ends;
-   - opens `livekit.listen` and reads the caller's next utterance back as PCM. With Deepgram, that audio is **transcribed live while the caller is still talking**, so the end of their turn leaves only a short flush;
+   - calls TTS from the Worker and **pipes the PCM into a** `voice.speak` **stream** as it arrives, so playback starts before synthesis ends;
+   - opens `voice.listen` and reads the caller's next utterance back as PCM. With Deepgram, that audio is **transcribed live while the caller is still talking**, so the end of their turn leaves only a short flush;
    - keeps listening when the words trail off ("Okay, and…"), so a pause mid-sentence is not answered as a whole turn;
    - injects the transcript as side B's message, which starts side A's next turn.
 3. The **host** plays audio into the room, runs Silero voice activity detection on the caller's mic, decides where the caller's turn ends, and handles barge-in.
@@ -136,7 +136,7 @@ Changes take two steps. The model can only propose one (`request_delivery_change
 {
   "speak":  { "ok": true, "playedMs": 600, "totalMs": 600, "interrupted": false, "firstAudioMs": 16 },
   "listen": { "ok": true, "bytes": 51200, "speechMs": 1600 },
-  "unknownCapability": { "code": "refused", "error": "This execution host has no \"livekit.does_not_exist\" capability." }
+  "unknownCapability": { "code": "refused", "error": "This execution host has no \"voice.does_not_exist\" capability." }
 }
 ```
 

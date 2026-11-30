@@ -2,7 +2,7 @@ import { VOICE_PROTOCOL, type CaptionMetadata } from '@agent-channel-streams/voi
 import type { HostStream } from '../bridge.js';
 import type { CallEvents, TurnClock } from '../events.js';
 
-/** Serve `livekit.caption`: forward the caller's transcript to their screen, then end the stream. */
+/** Serve `voice.caption`: forward the caller's transcript to their screen, then end the stream. */
 export async function serveCaption(stream: HostStream, events: CallEvents, clock?: TurnClock) {
   const meta = stream.metadata as Partial<CaptionMetadata>;
   if (meta.protocol !== VOICE_PROTOCOL) throw new Error(`Unsupported voice protocol ${String(meta.protocol)}.`);

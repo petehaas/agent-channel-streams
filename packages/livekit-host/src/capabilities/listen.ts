@@ -21,7 +21,7 @@ const BATCH_MS = 100;
 const FALSE_START_MS = 240;
 
 /**
- * Serve `livekit.listen`: stream the caller's next utterance to the runtime,
+ * Serve `voice.listen`: stream the caller's next utterance to the runtime,
  * then end the stream. End with zero bytes if no speech starts in time.
  */
 export async function serveListen(

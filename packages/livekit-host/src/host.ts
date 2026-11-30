@@ -3,8 +3,8 @@
  *
  * 1. Create a thread for the agent.
  * 2. Attach to the thread's bridge as its execution owner and serve the
- *    livekit.speak, livekit.listen, livekit.show, livekit.caption, and
- *    livekit.hangup runtime streams.
+ *    voice.speak, voice.listen, voice.show, voice.caption, and
+ *    voice.hangup runtime streams.
  * 3. Join the LiveKit room and publish the agent's voice.
  * 4. When a caller joins, tell the agent the caller connected. From then on
  *    the agent drives the call; the host only moves audio.

@@ -93,7 +93,7 @@
 <path d='M2180,1296 L2180,1104' fill='none' stroke='#4a4a52' stroke-width='4' marker-end='url(#ah)'/>
 <circle cx='2100' cy='1225' r='21' fill='#4b54a8'/><text x='2100' y='1234' text-anchor='middle' font-size='25' font-weight='700' fill='#fff'>9</text>
 <path d='M600,840 L600,736 L1440,736 L1440,480 L1700,480 L1700,414' fill='none' stroke='#b8732e' stroke-width='4' stroke-dasharray='14 10' marker-end='url(#ahd)'/>
-<text x='630' y='722' font-size='22' font-weight='400' fill='#b8732e'>tool cards: livekit.show stream → host → show_card RPC → desk</text>
+<text x='630' y='722' font-size='22' font-weight='400' fill='#b8732e'>tool cards: voice.show stream → host → show_card RPC → desk</text>
 <path d='M300,1100 L300,1286' fill='none' stroke='#4a4a52' stroke-width='4' marker-end='url(#ah)'/>
 <path d='M460,1286 L460,1104' fill='none' stroke='#4a4a52' stroke-width='4' marker-end='url(#ah)'/>
 <rect x='318' y='1176' width='128' height='34' fill='#f5f6fc'/>
