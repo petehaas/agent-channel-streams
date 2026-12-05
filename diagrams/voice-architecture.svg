@@ -107,7 +107,7 @@
 <rect x='720' y='1290' width='840' height='250' rx='20' fill='#ffffff' stroke='#c9cce3' stroke-width='2'/>
 <text x='750' y='1340' font-size='26' font-weight='700' fill='#1b1b1f'>Spec surface the voice package uses:</text>
 <text x='750' y='1384' font-size='26' font-weight='400' fill='#2b2b33'>runtime streams · thread messages · values · env</text>
-<text x='750' y='1432' font-size='23' font-weight='400' fill='#5a5d70'>Capability names (livekit.*) are this repo’s proposal.</text>
+<text x='750' y='1432' font-size='23' font-weight='400' fill='#5a5d70'>Capability names (voice.*) are this repo’s proposal.</text>
 <text x='750' y='1466' font-size='23' font-weight='400' fill='#5a5d70'>The spec keeps them opaque and does not yet</text>
 <text x='750' y='1500' font-size='23' font-weight='400' fill='#5a5d70'>define how an execution host attaches.</text>
 </svg>

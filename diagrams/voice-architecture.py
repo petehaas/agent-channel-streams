@@ -106,7 +106,7 @@ tag(380,1574,'@standardagents/openrouter','#4b54a8','mid')
 a("<rect x='720' y='1290' width='840' height='250' rx='20' fill='#ffffff' stroke='#c9cce3' stroke-width='2'/>")
 note(750,1340,['Spec surface the voice package uses:'],col='#1b1b1f',size=26,weight='700')
 note(750,1384,['runtime streams · thread messages · values · env'],col='#2b2b33',size=26)
-note(750,1432,['Capability names (livekit.*) are this repo’s proposal.'],col='#5a5d70',size=23)
+note(750,1432,['Capability names (voice.*) are this repo’s proposal.'],col='#5a5d70',size=23)
 note(750,1466,['The spec keeps them opaque and does not yet'],col='#5a5d70',size=23)
 note(750,1500,['define how an execution host attaches.'],col='#5a5d70',size=23)
 
