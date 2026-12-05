@@ -1,6 +1,42 @@
 # Real-time voice for Standard Agents, using LiveKit
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Node >= 22](https://img.shields.io/badge/node-%3E%3D22-5FA04E)](packages/livekit-host/package.json)
+[![@livekit/rtc-node 1.2.3](https://img.shields.io/badge/%40livekit%2Frtc--node-1.2.3-1FD5F9)](packages/livekit-host/package.json)
+[![@standardagents/spec 0.45.13](https://img.shields.io/badge/%40standardagents%2Fspec-0.45.13-8A63D2)](agent/package.json)
+
+**The same Standard Agent that answers a text chat holds a real-time voice conversation in a LiveKit room — and never touches LiveKit.**
+
+[![Watch the demo: a call with the voice concierge, including an order lookup, a tracking map, and a delivery change confirmed by voice](https://img.youtube.com/vi/QPpYQCdRiy8/maxresdefault.jpg)](https://www.youtube.com/watch?v=QPpYQCdRiy8)
+
+▶︎ **[Watch the demo call](https://www.youtube.com/watch?v=QPpYQCdRiy8)** — order lookup, a tracking map, a delivery change confirmed out loud, and barge-in.
+
 An independent project built on the [Standard Agent Specification](https://standardagentspec.org) 0.2.0. It is not affiliated with Standard Agents or LiveKit.
+
+## Why this exists
+
+Specs get adopted when someone builds the thing the spec was supposed to make possible, and reports back what was missing. Voice is a good test, because it looks like a special case and turns out not to be one: it is a channel, like text chat, and the spec's existing primitives are enough to carry it.
+
+So this repo takes voice as far as it goes on today's spec — a real call, with barge-in and live transcription — and names the one place the spec needs to grow. That is also the path from here to IVR replacement, phone support, and anything else a person talks to.
+
+## Results at a glance
+
+Measured on real calls with Deepgram speech, from the end of the caller's speech to the start of the agent's reply, on a turn that looks an order up:
+
+| Reply model | Caller stops → agent's first audio |
+| --- | --- |
+| `minimax/minimax-m3.1-flash` via OpenRouter — the default | **1.6–2.0 s** |
+| `gpt-6-luna`, OpenAI directly | about 3.2 s |
+| `google/gemini-2.5-flash-lite` via OpenRouter | 13.6 s |
+
+The reply model is the largest share of each turn. Barge-in is separate and host-side: playback stops in about 240 ms and the TTS request is cancelled upstream. Full table, including `claude-haiku-5.5`, and why a time-to-first-token test did not predict any of this: [The reply model](#the-reply-model).
+
+## Related
+
+- **The spec change this work asks for:** [standardagents/spec#70 — Handlers: optional `onStreamChunk` to receive the other side's reply while it is generated](https://github.com/standardagents/spec/issues/70). Today a reply is spoken only once it is fully written; streaming deltas to a handler would let TTS start on the first sentence.
+- **The write-up:** [Giving a Standard Agent a Voice: Why the Spec Needs Real-World Demos](https://conversationcurve.com/standard-agent-voice-livekit/).
+
+## What this is
 
 A **voice channel** for Standard Agents: the same agent that answers a text chat holds a real-time voice conversation in a [LiveKit](https://livekit.io) room. The agent never touches LiveKit. Audio moves through the spec's **runtime streams** (`state.runtimeStreams.open()`) to a small **execution host** that connects them to the LiveKit room.
 
@@ -312,3 +348,9 @@ The suite runs the agent's real runtime-side stream code against the host's real
 ## License
 
 MIT
+
+## About the author
+
+**Pete Haas** — voice AI builder, CTO at [WellSaid AI](https://wellsaid.ai). I design, build and ship conversational systems that real people call, talk to and rely on.
+
+[conversationcurve.com](https://conversationcurve.com) · [LinkedIn](https://www.linkedin.com/in/petehaas1) · [X](https://x.com/PeteHaas)

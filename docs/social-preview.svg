@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+  <rect width="1280" height="640" fill="#0A0E14"/>
+  <rect x="0" y="0" width="1280" height="6" fill="#1FD5F9"/>
+
+  <text x="72" y="152" font-size="78" font-weight="700" fill="#FFFFFF" letter-spacing="-1.5">Real-time voice for</text>
+  <text x="72" y="238" font-size="78" font-weight="700" fill="#FFFFFF" letter-spacing="-1.5">Standard Agents</text>
+
+  <text x="72" y="306" font-size="34" font-weight="500" fill="#9FB0C0">Audio over runtime streams, bridged to a LiveKit room.</text>
+
+  <g>
+    <rect x="72" y="412" width="248" height="104" rx="14" fill="#141C26" stroke="#F5A524" stroke-width="3"/>
+    <text x="196" y="455" font-size="27" font-weight="700" fill="#FFFFFF" text-anchor="middle">Standard Agent</text>
+    <text x="196" y="489" font-size="24" font-weight="400" fill="#8697A8" text-anchor="middle">side A + side B</text>
+
+    <path d="M332 464 H 400" stroke="#4A5A6B" stroke-width="3"/>
+    <path d="M392 455 L 406 464 L 392 473 Z" fill="#4A5A6B"/>
+
+    <rect x="416" y="412" width="248" height="104" rx="14" fill="#141C26" stroke="#2E3B4A" stroke-width="3"/>
+    <text x="540" y="455" font-size="27" font-weight="700" fill="#FFFFFF" text-anchor="middle">runtime streams</text>
+    <text x="540" y="489" font-size="24" font-weight="400" fill="#8697A8" text-anchor="middle">spec primitive</text>
+
+    <path d="M676 464 H 744" stroke="#4A5A6B" stroke-width="3"/>
+    <path d="M736 455 L 750 464 L 736 473 Z" fill="#4A5A6B"/>
+
+    <rect x="760" y="412" width="248" height="104" rx="14" fill="#141C26" stroke="#2E3B4A" stroke-width="3"/>
+    <text x="884" y="455" font-size="27" font-weight="700" fill="#FFFFFF" text-anchor="middle">execution host</text>
+    <text x="884" y="489" font-size="24" font-weight="400" fill="#8697A8" text-anchor="middle">VAD, barge-in</text>
+
+    <path d="M1020 464 H 1088" stroke="#4A5A6B" stroke-width="3"/>
+    <path d="M1080 455 L 1094 464 L 1080 473 Z" fill="#4A5A6B"/>
+
+    <rect x="1104" y="412" width="104" height="104" rx="14" fill="#141C26" stroke="#1FD5F9" stroke-width="3"/>
+    <text x="1156" y="455" font-size="27" font-weight="700" fill="#FFFFFF" text-anchor="middle">LiveKit</text>
+    <text x="1156" y="489" font-size="24" font-weight="400" fill="#8697A8" text-anchor="middle">room</text>
+  </g>
+
+  <text x="72" y="588" font-size="28" font-weight="500" fill="#6B7D8F">github.com/petehaas/agent-channel-streams</text>
+</svg>
