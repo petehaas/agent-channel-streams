@@ -274,14 +274,14 @@ The voice channel is two reusable npm packages. The demo in `agent/` and `host/`
 
 | Package | Side | What it gives you |
 | --- | --- | --- |
-| [`@agent-channel-streams/voice`](packages/voice) | runtime (agent code) | the `voice_caller` side B handler, the `end_call` tool, speak / listen / show / caption / hangup over runtime streams, STT and TTS providers, and the `livekit.*` capability protocol (`@agent-channel-streams/voice/protocol`) |
-| [`@agent-channel-streams/livekit-host`](packages/livekit-host) | execution host (Node) | `startVoiceHost()`: creates a thread, serves the `livekit.*` capabilities, joins the LiveKit room, and runs Silero VAD, endpointing, and barge-in |
+| [`@agent-channel-streams/voice`](packages/voice) | runtime (agent code) | the `voice_caller` side B handler, the `end_call` tool, speak / listen / show / caption / hangup over runtime streams, STT and TTS providers, and the `voice.*` capability protocol (`@agent-channel-streams/voice/protocol`) |
+| [`@agent-channel-streams/livekit-host`](packages/livekit-host) | execution host (Node) | `startVoiceHost()`: creates a thread, serves the `voice.*` capabilities, joins the LiveKit room, and runs Silero VAD, endpointing, and barge-in |
 
 These are helper libraries, not packed agent packages, so they don't use the spec's `standardagent-` name prefix or `standardagent` keyword; those mark agent packages for runtime discovery. The demo agent could be packed as one later.
 
 The voice package uses only `ThreadState` APIs from the spec plus `fetch` and `WebSocket`, so it isn't tied to one runtime. The host is tied to one today: the spec doesn't yet define how an execution host attaches to a runtime, so it uses Standard Agents Builder's bridge ([docs/bridge-protocol.md](docs/bridge-protocol.md)).
 
-Versions: `@standardagents/spec` 0.45.10, the npm package these build against, implements Standard Agent Specification 0.2.0.
+Versions: `@standardagents/spec` 0.45.13, the npm package these build against, implements Standard Agent Specification 0.2.0.
 
 ## Layout
 

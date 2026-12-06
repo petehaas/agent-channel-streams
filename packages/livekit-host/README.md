@@ -2,7 +2,7 @@
 
 An independent project, not affiliated with Standard Agents or LiveKit.
 
-An execution host that connects a [Standard Agent Specification](https://standardagentspec.org) 0.2.0 thread to a [LiveKit](https://livekit.io) room. It serves the `livekit.*` runtime-stream capabilities from [`@agent-channel-streams/voice`](../voice). It plays the agent's audio into the room and runs Silero voice activity detection on the caller's mic. It also decides where the caller's turn ends and handles barge-in.
+An execution host that connects a [Standard Agent Specification](https://standardagentspec.org) 0.2.0 thread to a [LiveKit](https://livekit.io) room. It serves the `voice.*` runtime-stream capabilities from [`@agent-channel-streams/voice`](../voice). It plays the agent's audio into the room and runs Silero voice activity detection on the caller's mic. It also decides where the caller's turn ends and handles barge-in.
 
 ```bash
 npm install @agent-channel-streams/livekit-host

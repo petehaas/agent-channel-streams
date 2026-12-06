@@ -1,6 +1,6 @@
 {
   "name": "@agent-channel-streams/livekit-host",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "The LiveKit execution host for the Standard Agents voice channel: connects runtime streams to a LiveKit room: playback, Silero VAD, endpointing, and barge-in.",
   "license": "MIT",
   "type": "module",
